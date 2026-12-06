@@ -18,7 +18,8 @@ class WebBuildTests(unittest.TestCase):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(name, encoding="utf-8")
-        self.index = '<main data-xex="./tetris.xex"><a href="./tetris.xex">Download</a></main>'
+        self.index = (f'<main data-xex="./tetris.xex"><img src="./{build_web.PREVIEW}">'
+                      '<a href="./tetris.xex">Download</a></main>')
         (self.root / "index.html").write_text(self.index, encoding="utf-8")
         self.image = b"game from source"
         self.labels = b"labels from source"
@@ -52,7 +53,10 @@ class WebBuildTests(unittest.TestCase):
             version = hashlib.sha256(image).hexdigest()[:16]
             site = self.root / "dist"
             index = (site / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(index, self.index.replace("tetris.xex", f"tetris.xex?v={version}"))
+            preview = build_web.PREVIEW
+            preview_version = hashlib.sha256((site / preview).read_bytes()).hexdigest()[:16]
+            expected = self.index.replace("tetris.xex", f"tetris.xex?v={version}")
+            self.assertEqual(index, expected.replace(preview, f"{preview}?v={preview_version}"))
             self.assertEqual((self.root / "index.html").read_text(encoding="utf-8"), self.index)
             self.assertEqual((self.root / "tetris.lab").read_bytes(), self.labels)
             self.assertEqual((self.root / "tetris.xex").read_bytes(), image)
@@ -60,6 +64,17 @@ class WebBuildTests(unittest.TestCase):
             files = {f.relative_to(site).as_posix() for f in site.rglob("*") if f.is_file()}
             self.assertEqual(files, {*build_web.STATIC_FILES, "index.html", "tetris.xex"})
             (site / "obsolete.js").touch()
+
+    def test_preview_change_updates_its_url_with_the_same_xex(self):
+        indexes = []
+        for data in (b"old preview", b"new preview"):
+            (self.root / build_web.PREVIEW).write_bytes(data)
+            self.build()
+            index = (self.root / "dist/index.html").read_text(encoding="utf-8")
+            digest = hashlib.sha256(data).hexdigest()[:16]
+            self.assertIn(f'src="./{build_web.PREVIEW}?v={digest}"', index)
+            indexes.append(index.replace(digest, "preview-version"))
+        self.assertEqual(*indexes)
 
     def test_assembly_error_or_empty_output_preserves_previous_build(self):
         self.build()
