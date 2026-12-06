@@ -5,28 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#181a20">
   <meta name="description" content="Play Atari XL Tetris in your browser on an emulated 800XL with the game's original graphics and POKEY sound.">
-  <title>Atari XL Tetris · BYPS</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./web/style.css">
+  <title>Atari XL Tetris · ByPS</title>
+  <link rel="icon" href="./web/byps.ico">
+  <link rel="stylesheet" href="./web/style.css?v=2">
   <script defer src="./web/vendor/atari800-dbg.js"></script>
   <script type="module" src="./web/app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="wordmark"><span class="pixel-logo" aria-hidden="true"></span>BYPS <span class="platform">Atari 8-bit</span></div>
+      <div class="wordmark"><img src="./web/byps.ico" width="24" height="24" alt="">ByPS <span class="platform">Atari 8-bit</span></div>
       <a class="download" href="./tetris.xex" download="tetris.xex"><span class="download-icon" aria-hidden="true"></span>Download XEX</a>
     </div>
   </header>
   <main>
-    <div class="title-row">
-      <h1>TETRIS</h1>
-      <div class="blocks" aria-hidden="true">
-        <i class="piece p-t"></i><i class="piece p-s"></i><i class="piece p-o"></i><i class="piece p-l"></i>
-      </div>
-      <p class="edition"><span>Atari XL/XE edition</span><a href="https://github.com/ByPS128/atari-xl-tetris" target="_blank" rel="noopener">Source on GitHub</a></p>
-    </div>
     <div class="station">
+      <div class="title-row">
+        <h1>TETRIS</h1>
+        <div class="blocks" aria-hidden="true">
+          <i class="piece p-t"></i><i class="piece p-s"></i><i class="piece p-o"></i><i class="piece p-l"></i>
+        </div>
+        <p class="edition"><span>Atari XL/XE edition</span><a href="https://github.com/ByPS128/atari-xl-tetris" target="_blank" rel="noopener">Source on GitHub</a></p>
+      </div>
       <section class="monitor" id="monitor" aria-label="Game player">
         <div class="monitor-top"><span class="equipment">ATARI <b>800XL</b></span><span id="status" role="status">Standby</span></div>
         <div class="tube" id="tube">
