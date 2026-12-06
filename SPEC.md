@@ -152,15 +152,15 @@ Use Graphics 0 / ANTIC mode 2 with the system ROM font, 40 columns by 26 rows of
 | PAUSE / P | 2 / 3 | 14 / 15 |
 | MENU / ESC | 2 / 3 | 17 / 18 |
 | SOUND / S | 2 / 3 | 20 / 21 |
-| EASY, ADV. or EXPERT | 2 | 22 |
 | DEMO (demo only) | 2 | 0 |
 | DEV (DEV only) | 2 | 24 |
+| DIFFICULTY: label / EASY, ADVANCED or EXPERT | 10 / 22 | 25 |
 | Demo / pause / level / game-over message | 1 / 6 / 7 / 4 | 25 |
 | Game over in demo | 15 | 25 |
 
 Each occupied cell is a solid 8×8 square. Use a gray text block for settled cells and colored PMG players over blank characters for the active piece and NEXT. An empty cell is a space. Draw thin frame lines with the system font. The internal codes are `$80` for a solid block, `$51` and `$45` for the top-left and top-right corners, `$5A` and `$43` for the bottom-left and bottom-right corners, `$52` for a horizontal line and `$7C` for a vertical line.
 
-Center NEXT using the occupied bounding box of rotation 0. On each axis, offset it by `floor((4-size)/2)` from the inside edge. Use the same cell size as in the well. Abbreviate ADVANCED to ADV. in the game panel so the indented label fits the eight-character PMG strip. Use the full name in the menu and HELP. Display ROWS as two digits, a slash and two target digits, LEVEL as two digits and TIME as mm:ss.
+Center NEXT using the occupied bounding box of rotation 0. On each axis, offset it by `floor((4-size)/2)` from the inside edge. Use the same cell size as in the well. During normal play show `DIFFICULTY: EASY`, `DIFFICULTY: ADVANCED` or `DIFFICULTY: EXPERT` on the bottom row. Use normal video, leave a space after the colon and spell out the difficulty as in the menu and HELP. The left control strip keeps its action hints. A pause, demo, level-complete or game-over message replaces the entire bottom line while active. Restore the current difficulty when regular play resumes. Display ROWS as two digits, a slash and two target digits, LEVEL as two digits and TIME as mm:ss.
 
 Use `$00` for the black background and `$0C` for text and settled cells. The left PMG strip uses `$B0` and the right panel `$20`. In high-resolution text, a lit pixel takes its hue from the player and its luminance from the text. The other pixels take the player's color. This gives green instructions and a warm panel. The active piece and NEXT use blank characters with PMG drawing the entire square, so the player supplies both hue and luminance.
 
@@ -264,6 +264,7 @@ Use these scenarios to verify a new implementation. `tools/test_game.py` checks 
 | A27 | Observe the line and level bonuses | A 40-point line pays out on frames 6/12/18/24 without count-up beeps. The level bonus finishes after 48 frames, beeping every third frame. |
 | A28 | Select DEMO in the menu, including by pressing up from START GAME, and confirm with FIRE | The demo uses the selected level and skill. The confirming press cannot end it. A later gameplay input returns to the menu with START GAME selected. |
 | A29 | Toggle S on the title screen, in HELP, during the demo and during play. Hold the key, pause, complete a level and start a new game. | One press changes sound once, keeps the current screen open and silences active effects, new effects and count-up tones. Scoring and timing follow their normal rules. New games retain the setting. Unmuting restores new sound events and the previous OS key-click setting. |
+| A30 | Start a game at each skill. Pause and resume, complete a level, then inspect the demo and game-over screens. | Normal play shows the full difficulty on row 25, with the label at column 10 and the name at column 22. Each temporary message occupies the line on its own. Resuming normal play restores the current difficulty. |
 
 When stepping tests, count VBIs separately from image capture. The reference harness advances one additional frame in `screenshot()`. Control the test random generator with a seed or a supplied sequence. Check layout in individual images. When building a contact sheet, size the cells for the tallest screen so the shorter menu cannot cause game images to be cropped.
 

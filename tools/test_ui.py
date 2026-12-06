@@ -12,19 +12,42 @@ def check(c, msg):
     print('ok  ', msg)
 
 
-m = Machine(seed=5); m.load_labels()
-m.run(30); m.tap(fire=True); m.run(20); m.tap(consol='start'); m.run(5); m.run(10)
-m.tap(key=0x0A); m.run(2)                       # P toggles pause
-check(m.mem[m.label('Paused')] == 1, 'game is paused')
-inv = []
-for _ in range(140):
+# The bottom row is shared with temporary game messages. Exercise all three
+# settings through the menu, including the first redraw after leaving pause.
+m = Machine(seed=5)
+m.load_labels()
+m.run(30)
+m.tap(fire=True)
+m.run(20)
+for skill in ('EASY', 'ADVANCED', 'EXPERT'):
+    if skill != 'EASY':
+        m.tap(consol='option')
+    m.tap(consol='start')
+    m.run(10)
+    caption = (' ' * 10 + 'DIFFICULTY: ' + skill).ljust(40)
+    rows = m.text_rows(0x6000, 26)
+    check(rows[25] == caption, f'{skill} shows the full difficulty label at row 25, column 10')
+    check(rows[22][1:9] == ' ' * 8, f'{skill} clears the old difficulty label from the left panel')
+
+    m.tap(key=0x0A)
+    pause_caption = (' ' * 6 + 'PAUSED - PRESS P TO CONTINUE').ljust(40)
+    check(m.mem[m.label('Paused')] == 1 and m.text_rows(MSG, 1)[0] == pause_caption,
+          f'the pause message replaces the full {skill} caption')
+    if skill == 'EASY':
+        inv = []
+        for _ in range(140):
+            m.run(1)
+            inv.append(bool(m.mem[MSG + 6] & 0x80))
+        check(any(inv) and not all(inv), 'PAUSED alternates between inverse and normal video')
+        runs = [len(list(g)) for _, g in __import__('itertools').groupby(inv)][1:-1]
+        check(runs and all(r == 32 for r in runs), 'PAUSED switches every 32 frames (DEMO every 16)')
+    m.set_key(0x0A)
     m.run(1)
-    inv.append(bool(m.mem[MSG + 6] & 0x80))
-check(any(inv) and not all(inv), 'PAUSED alternates between inverse and normal video')
-runs = [len(list(g)) for _, g in __import__('itertools').groupby(inv)][1:-1]
-check(runs and all(r == 32 for r in runs), 'PAUSED switches every 32 frames (DEMO every 16)')
-m.tap(key=0x0A); m.run(2)
-check(m.mem[m.label('Paused')] == 0 and m.mem[MSG + 6] == 0, 'resuming clears the message')
+    check(m.mem[m.label('Paused')] == 0 and m.text_rows(MSG, 1)[0] == caption,
+          f'the first resumed frame restores the full {skill} caption')
+    m.set_key(None)
+    m.run(2)
+    m.tap(key=0x1C)
 
 # Help has two pages. A mapped input advances and ESC returns to the menu.
 m = Machine(seed=5); m.load_labels()
@@ -109,7 +132,7 @@ def begin_level_bonus():
 
 m, s1, lvl = begin_level_bonus()
 n0 = len(m.pokey_log)
-check(m.mem[m.label('MsgId')] == 0, 'the message stays blank until the sequence starts')
+check(m.mem[m.label('MsgId')] == 0, 'normal play remains active until the level sequence starts')
 vals = []
 for _ in range(60):
     m.run(1); vals.append(score(m))
