@@ -38,11 +38,21 @@ OBSERVE = """() => {
         };
         return core;
     };
-    window.sounded = false;
+    window.audioBuffers = 0;
+    window.soundingBuffers = 0;
+    window.activeSources = new Set();
+    const stop = AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+        window.activeSources.delete(this);
+        return stop.apply(this, args);
+    };
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
+        window.audioBuffers++;
+        window.activeSources.add(this);
+        this.addEventListener('ended', () => window.activeSources.delete(this), { once: true });
         if (this.buffer?.getChannelData(0).some(sample => Math.abs(sample) > 0.001)) {
-            window.sounded = true;
+            window.soundingBuffers++;
         }
         return start.apply(this, args);
     };
@@ -83,6 +93,8 @@ def run(browser, url):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("request", lambda req: requests.append(req.url))
     page.goto(url)
+    brand = page.get_by_role("banner").get_by_role("link", name="ByPS", exact=True)
+    assert brand.get_attribute("href") == "https://byps128.github.io/"
     assert page.locator("html").get_attribute("data-xex") == "./tetris.xex?v=" + version
     page.evaluate(OBSERVE)
     with page.expect_response(lambda r: urlparse(r.url).path.endswith("/tetris.xex")) as response:
@@ -98,9 +110,32 @@ def run(browser, url):
     page.wait_for_function("a => readAtari(a, 1)[0] === 2", arg=symbols["CURX"])
     tap(page, "Space")
     page.wait_for_function("a => readAtari(a, 3).some(Boolean)", arg=symbols["SCORE"])
-    page.wait_for_function("() => window.sounded")
-    page.get_by_role("button", name="Mute sound").click()
-    assert page.get_by_role("button", name="Unmute sound").get_attribute("aria-pressed") == "true"
+    page.wait_for_function("() => window.soundingBuffers > 0")
+    # Two keydowns before keyup represent a held S. It toggles once and clears
+    # already scheduled audio. A real move still runs while output is muted.
+    page.keyboard.down("s")
+    page.keyboard.down("s")
+    page.keyboard.up("s")
+    unmute = page.get_by_role("button", name="Unmute sound")
+    assert unmute.get_attribute("aria-pressed") == "true"
+    buffers = page.evaluate("window.audioBuffers")
+    assert page.evaluate("window.activeSources.size") == 0
+    x = page.evaluate("a => readAtari(a, 1)[0]", symbols["CURX"])
+    tap(page, "ArrowRight")
+    page.wait_for_function("([a, x]) => readAtari(a, 1)[0] === x + 1", arg=[symbols["CURX"], x])
+    assert page.evaluate("window.audioBuffers") == buffers
+
+    # Restore sound with the button, then test the reverse button/key path.
+    unmute.click()
+    mute = page.get_by_role("button", name="Mute sound")
+    assert mute.get_attribute("aria-pressed") == "false"
+    sounded = page.evaluate("window.soundingBuffers")
+    tap(page, "ArrowLeft")
+    page.wait_for_function("n => window.soundingBuffers > n", arg=sounded)
+    mute.click()
+    assert unmute.get_attribute("aria-pressed") == "true"
+    tap(page, "s")
+    assert mute.get_attribute("aria-pressed") == "false"
 
     # A restart must request the cartridge again, even in the same open tab.
     with page.expect_response(lambda r: urlparse(r.url).path.endswith("/tetris.xex")):

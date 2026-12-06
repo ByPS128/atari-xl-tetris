@@ -35,11 +35,11 @@ flowchart LR
     D -->|input or game over| M
 ```
 
-“Game input” means a mapped action from section 3. Unmapped keys neither confirm a selection nor interrupt the demo. When changing screens, wait for the inputs to be released so a confirmation cannot also act on the next screen. Returning from a game goes directly to the menu.
+“Game input” means a navigation or gameplay action from section 3. S changes sound independently and keeps the current screen open. Unmapped keys neither confirm a selection nor interrupt the demo. When changing screens, wait for the inputs to be released so a confirmation cannot also act on the next screen. Returning from a game goes directly to the menu.
 
 ### Title screen
 
-Display `TETRIS` in ANTIC mode 7 with animated rainbow bands, the subtitle `ATARI XL/XE EDITION` and the blinking prompt `PRESS START OR FIRE`. The instructions explain the row target, ADVANCED starting structures, hidden NEXT in EXPERT and how to wait for the demo. The title accepts any mapped game input or START/SELECT/OPTION, although the prompt mentions only START/FIRE.
+Display `TETRIS` in ANTIC mode 7 with animated rainbow bands, the subtitle `ATARI XL/XE EDITION` and the blinking prompt `PRESS START OR FIRE`. The instructions explain the row target, ADVANCED starting structures, hidden NEXT in EXPERT and how to wait for the demo. A navigation or gameplay input or START/SELECT/OPTION confirms the title, although the prompt mentions only START/FIRE. S toggles sound and resets the idle timer.
 
 ### Menu
 
@@ -49,7 +49,7 @@ Up and down move the selection, wrapping at both ends. On LEVEL or SKILL, left a
 
 ### HELP
 
-Use a separate text screen on a black background with player/missile graphics (PMG) disabled. The first page, `TETRIS - HELP`, contains SKILL, LEVELS and CONTROLS. Explain all three skills, ROWS x/y, level speed, the game-over condition and controls. The second page, `TETRIS - SCORING`, covers line, drop and level points. A new mapped game input or START/SELECT/OPTION advances from page 1 to page 2 and from page 2 to the menu. ESC returns to the menu from either page. Suspend the demo idle timer throughout HELP. Appendix E gives the text.
+Use a separate text screen on a black background with player/missile graphics (PMG) disabled. The first page, `TETRIS - HELP`, contains SKILL, LEVELS and CONTROLS. Explain all three skills, ROWS x/y, level speed, the game-over condition and controls. The second page, `TETRIS - SCORING`, covers line, drop and level points. A new navigation or gameplay input or START/SELECT/OPTION advances from page 1 to page 2 and from page 2 to the menu. S toggles sound on either page without advancing. ESC returns to the menu from either page. Suspend the demo idle timer throughout HELP. Appendix E gives the text.
 
 ## 3. Input
 
@@ -64,9 +64,12 @@ Use joystick port 1. Mask KBCODE with `$3F` and use bit 2 of SKSTAT to detect a 
 | Soft drop | Down | Down arrow | `$0F` |
 | Hard drop | — | Space | `$21` |
 | Pause | — | P or console START | `$0A` for P |
+| Toggle sound | — | S | `$3E` |
 | Return to menu | — | ESC | `$1C` |
 | Next level, DEV only | — | N | `$23` |
 | Game over, DEV only | — | G | `$3D` |
+
+Toggle sound once per new S press, including during pause, demo, level completion and game over. Holding S toggles once until it is released and pressed again.
 
 Distinguish a new press from held input. Rotation, hard drop, pause and menu actions respond to a new press. Horizontal movement repeats while held. Combine simultaneous keyboard and joystick actions. Left takes priority over right. Pressing up and FIRE together rotates at most once per step.
 
@@ -148,6 +151,7 @@ Use Graphics 0 / ANTIC mode 2 with the system ROM font, 40 columns by 26 rows of
 | HARD / SPACE | 2 / 3 | 11 / 12 |
 | PAUSE / P | 2 / 3 | 14 / 15 |
 | MENU / ESC | 2 / 3 | 17 / 18 |
+| SOUND / S | 2 / 3 | 20 / 21 |
 | EASY, ADV. or EXPERT | 2 | 22 |
 | DEMO (demo only) | 2 | 0 |
 | DEV (DEV only) | 2 | 24 |
@@ -174,7 +178,7 @@ P0 is quadruple width, covering columns 1–8 and rows 1–23. P1 is quadruple w
 
 The main program prepares a 32-byte buffer for each piece. The VBI clears the previous P2 data and copies the new buffers to PMG RAM. Keep P2 visible while the AI plans and while paused. Hide it on lock. Hide P3 in EXPERT. The game display list has no display list interrupt (DLI). On entering the game screen, hide P2 and P3 before enabling PMG so the previous game's piece and NEXT cannot appear before the first draw.
 
-In demo play, blink `DEMO` and the bottom message `DEMO PLAY - MOVE STICK OR PRESS A KEY` using inverse video. Toggle every 16 frames. The level-complete message blinks at the same rate. The demo prompt says any key, but only the inputs mapped in section 3 interrupt play.
+In demo play, blink `DEMO` and the bottom message `DEMO PLAY - MOVE STICK OR PRESS A KEY` using inverse video. Toggle every 16 frames. The level-complete message blinks at the same rate. The demo prompt says any key. Navigation and gameplay inputs interrupt play. S changes the sound setting while the demo continues.
 
 ## 9. Title and menu graphics
 
@@ -189,7 +193,7 @@ Apply one successive color per scanline for 16 scanlines. Advance the starting p
 
 ## 10. Automatic demo
 
-Count idle frames on the title screen and in the menu. Any held mapped input or console key resets the counter. After 750 idle frames, start a new AI-controlled game at the selected level and skill with zero score and time. Selecting DEMO in the menu starts it the same way. Check real user input before the AI step and leave immediately on mapped input. The demo plays by the same rules as a human.
+Count idle frames on the title screen and in the menu. Any held gameplay or console input resets the counter. Pressing S also resets it while keeping the title or menu open. After 750 idle frames, start a new AI-controlled game at the selected level and skill with zero score and time. Selecting DEMO in the menu starts it the same way. Check real user input before the AI step and leave immediately on a navigation or gameplay input. S toggles sound while the AI continues playing. The demo plays by the same rules as a human.
 
 On spawn, evaluate candidate placements. The counts of distinct rotations for I,O,T,S,Z,J,L are `2,1,4,2,2,4,4`. Try X from −2 through 9. If the piece fits at Y=0, drop it straight down to the lowest valid position and temporarily add it to the board. For each column, measure the height from its first occupied cell to the floor and count its occupied cells. Compute the following values.
 
@@ -207,13 +211,15 @@ After the search, set the AI action counter to 14. On a step with a nonzero coun
 
 ## 11. Sound and technical requirements
 
+Start the XEX with sound on. A new S press toggles sound on every screen. Keep the chosen setting through level changes, demos and new games. On mute, immediately silence all four POKEY channels, discard the active effects and suppress both new effects and the level-bonus beep. Suppress the Atari OS key click while muted and restore its previous setting on unmute. The game and score continue on schedule. After unmuting, play newly triggered effects and future count-up ticks without replaying discarded effects. The effects and tones described below assume sound is on.
+
 Use four 8-bit POKEY channels with `AUDCTL=0` and `SKCTL=3`. Appendix D lists the `(AUDF,AUDC,length)` triples for each effect. A new effect replaces the previous effect on the same channel. Other channels continue. Start the two fanfare sequences together on channels 2 and 3, numbered from zero.
 
 Run the sequencer once per VBI. If an active channel's counter is nonzero, decrement it. At zero, read the next triple, write AUDF and AUDC and set the counter to its length. A zero length ends the effect and silences the channel. The interval until the next register write is `length+1` VBI ticks. The lengths are not milliseconds. Silence every channel on leaving the game.
 
 Play MOVE after a successful horizontal move, ROT after a successful rotation, NOROT after a rejected rotation and SOFT after a successful soft drop. Play DROP when a piece locks without completing any rows. Use LINE/TETRIS on detecting full rows, FANF1/FANF2 at level completion, OVER at game over, MENU for menu movement or value changes, SELECT for confirmation and PAUSE when toggling pause.
 
-The main loop drives the level-bonus beep directly on channel 0 with AUDF=`$21`, AUDC=`$A8` (approximately 930 Hz on PAL). Play one frame of tone every third active frame, with two frames of silence between. Silence the channel when the final bonus points are awarded, on pause and on returning to the menu. This beep operates independently of the Appendix D sequences.
+With sound enabled, the main loop drives the level-bonus beep directly on channel 0 with AUDF=`$21`, AUDC=`$A8` (approximately 930 Hz on PAL). Play one frame of tone every third active frame, with two frames of silence between. Silence the channel when the final bonus points are awarded, on pause and on returning to the menu. This beep operates independently of the Appendix D sequences.
 
 For an equivalent native implementation, reserve zero page for pointers and temporary values. Reserve RAM for three 10×24 arrays holding settled cells, the composited image and the previous image. The reference uses zero page `$80–$92`, code and data from `$2000` to below `$5000`, PMG at `$5000–$57FF`, the game screen at `$6000–$640F` (cleared through `$64FF`), the menu at `$6A00–$6BFF`, display lists at `$7000`/`$7100` and the ROM font at `$E000–$E3FF`. Other addresses are valid if the regions do not overlap and behavior is preserved.
 
@@ -256,7 +262,8 @@ Use these scenarios to verify a new implementation. `tools/test_game.py` checks 
 | A25 | Repeatedly render an unchanged game state | No writes reach the text screen. Changing a piece, score or message updates the corresponding area, while the VBI continues servicing PMG. |
 | A26 | Exercise all seven types and 28 rotations through movement, falling, locking and AI planning | The active piece and NEXT have the correct shape and color. The well has no gray stripe. Locked cells appear gray. |
 | A27 | Observe the line and level bonuses | A 40-point line pays out on frames 6/12/18/24 without count-up beeps. The level bonus finishes after 48 frames, beeping every third frame. |
-| A28 | Select DEMO in the menu, including by pressing up from START GAME, and confirm with FIRE | The demo uses the selected level and skill. The confirming press cannot end it. A later mapped input returns to the menu with START GAME selected. |
+| A28 | Select DEMO in the menu, including by pressing up from START GAME, and confirm with FIRE | The demo uses the selected level and skill. The confirming press cannot end it. A later gameplay input returns to the menu with START GAME selected. |
+| A29 | Toggle S on the title screen, in HELP, during the demo and during play. Hold the key, pause, complete a level and start a new game. | One press changes sound once, keeps the current screen open and silences active effects, new effects and count-up tones. Scoring and timing follow their normal rules. New games retain the setting. Unmuting restores new sound events and the previous OS key-click setting. |
 
 When stepping tests, count VBIs separately from image capture. The reference harness advances one additional frame in `screenshot()`. Control the test random generator with a seed or a supplied sequence. Check layout in individual images. When building a contact sheet, size the cells for the tallest screen so the shorter menu cannot cause game images to be cropped.
 
@@ -265,14 +272,14 @@ When stepping tests, count VBIs separately from image capture. The reference har
 | Subject | Routines or data in the reference `tetris.asm` |
 |---|---|
 | Title, menu and HELP | TitleScreen, MenuScreen, DrawMenuItems, HelpScreen, HelpTab |
-| Input | ReadInputs, KeyMapCode/KeyMapBit, WaitRelease |
+| Input | ReadInputs, KeyMapCode/KeyMapBit, KEY_S, ToggleSound, WaitRelease |
 | Pieces and movement | PieceTab, RandomPiece, StSpawn, StFall, Fits, TryRotate, HardDrop |
 | Rows and scoring | LockPiece, FindFull, StClear, RemoveFullRows, ScoreLines, AddScore |
 | Levels and structures | StartLevel, FillPattern, LevelDoneSeq, SpeedTab, TargetTab, Pat1–Pat12 |
 | Pause, time and DEV | start, FrameStep, GameOverSeq |
 | Graphics | SetGameScreen, DrawNext, DrawValues, InitPMG, Vbi, Dli, GameDL, MenuDL |
 | Demo | IdleTick, StPlan, AiPlan, AiPlanStep, Evaluate, AiStep |
-| Sound | PlaySfx, SoundTick, SfxChan, Sd* |
+| Sound | SoundMuted, SilenceAll, PlaySfx, SoundTick, ScoreTick, SfxChan, Sd* |
 
 The appendices reproduce the data from these tables and form part of the specification. Update them together with the text whenever the source tables change.
 
@@ -505,7 +512,7 @@ Channels 0–3 correspond to POKEY AUDF1/AUDC1 through AUDF4/AUDC4. In each `AUD
 
 ## Appendix E. HELP text and positions
 
-Coordinates are zero-based row/column pairs in the 26×40 text grid. Preserve indentation. ANY KEY refers to the mapped inputs in section 3. ESC returns to the menu from either page.
+Coordinates are zero-based row/column pairs in the 26×40 text grid. Preserve indentation. ANY KEY refers to the navigation and gameplay inputs in section 3. S keeps the current page open. ESC returns to the menu from either page.
 
 ### Page 1 – Controls
 
@@ -530,6 +537,7 @@ Coordinates are zero-based row/column pairs in the 26×40 text grid. Preserve in
 | 20 | 1 | `P OR START         PAUSE` |
 | 21 | 1 | `ESC                ABANDON GAME` |
 | 22 | 1 | `SELECT / OPTION    LEVEL / SKILL (MENU)` |
+| 23 | 1 | `S                  SOUND ON / OFF` |
 | 24 | 2 | `ANY KEY = NEXT PAGE     ESC = MENU` |
 
 ### Page 2 – Scoring

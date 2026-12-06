@@ -66,7 +66,7 @@ def code_text(addr):
 ACTION = {'Left': 'IN_LEFT', 'Right': 'IN_RIGHT', 'Rotate, up input': 'IN_UP',
           'Rotate, FIRE input': 'IN_FIRE', 'Soft drop': 'IN_DOWN', 'Hard drop': 'IN_HARD',
           'Pause': 'IN_PAUSE', 'Return to menu': 'IN_ESC',
-          'Next level, DEV only': 'KEY_N', 'Game over, DEV only': 'KEY_G'}
+          'Toggle sound': 'KEY_S', 'Next level, DEV only': 'KEY_N', 'Game over, DEV only': 'KEY_G'}
 rows = table_rows(section('## 3. Input', '## 4.'))
 check(sorted(r[0] for r in rows) == sorted(ACTION), 'section 3: the keyboard table covers every action',
       diff(sorted(r[0] for r in rows), sorted(ACTION)))
@@ -78,7 +78,7 @@ for r in rows:
     code = [lab(const)] if const.startswith('KEY_') else sorted(c for c, b in pairs if b == lab(const))
     if spec != code:
         bad.append((r[0], spec, code))
-check(not bad, 'section 3: KBCODE values and actions match KeyMapCode/KeyMapBit, KEY_N and KEY_G', ascii(bad))
+check(not bad, 'section 3: KBCODE values and actions match KeyMapCode/KeyMapBit, KEY_S, KEY_N and KEY_G', ascii(bad))
 
 # --- section 8: piece colors -------------------------------------------------
 rows = [r for r in table_rows(section('## 8. Game screen', '## 9.'))

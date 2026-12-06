@@ -7,14 +7,14 @@
   <meta name="description" content="Play Atari XL Tetris in your browser on an emulated 800XL with the game's original graphics and POKEY sound.">
   <title>Atari XL Tetris · ByPS</title>
   <link rel="icon" href="./web/byps.ico">
-  <link rel="stylesheet" href="./web/style.css?v=2">
+  <link rel="stylesheet" href="./web/style.css?v=3">
   <script defer src="./web/vendor/atari800-dbg.js"></script>
-  <script type="module" src="./web/app.js"></script>
+  <script type="module" src="./web/app.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="wordmark"><img src="./web/byps.ico" width="24" height="24" alt="">ByPS <span class="platform">Atari 8-bit</span></div>
+      <div class="wordmark"><a class="brand-link" href="https://byps128.github.io/" target="_blank" rel="noopener"><img src="./web/byps.ico" width="24" height="24" alt="">ByPS</a><span class="platform">Atari 8-bit</span></div>
       <a class="download" href="./tetris.xex" download="tetris.xex"><span class="download-icon" aria-hidden="true"></span>Download XEX</a>
     </div>
   </header>
@@ -37,7 +37,7 @@
         <div class="transport">
           <span class="signal" title="PAL video, 50 Hz">PAL / 50 Hz</span>
           <div class="switches">
-            <button type="button" id="sound" aria-label="Mute sound" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">Sound on</span></button>
+            <button type="button" id="sound" aria-label="Mute sound" aria-pressed="false" aria-keyshortcuts="S"><span aria-hidden="true">♪</span> <span id="sound-label">Sound on</span></button>
             <button type="button" id="reset" disabled><span aria-hidden="true">↻</span> Restart</button>
             <button type="button" id="fullscreen"><span class="expand-icon" aria-hidden="true"></span><span id="fullscreen-label">Full screen</span></button>
           </div>
@@ -59,6 +59,7 @@
           <div><dt>Soft drop</dt><dd><kbd>↓</kbd></dd></div>
           <div><dt>Hard drop</dt><dd><kbd>Space</kbd></dd></div>
           <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
+          <div><dt>Toggle sound</dt><dd><kbd>S</kbd></dd></div>
           <div><dt>Back to menu</dt><dd><kbd>Esc</kbd></dd></div>
         </dl>
         <p class="start-tip">Press <kbd>Enter</kbd> at the title screen, then again on <strong>Start Game</strong>.</p>
