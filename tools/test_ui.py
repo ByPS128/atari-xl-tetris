@@ -143,8 +143,11 @@ for _ in range(12):
 check(mute_states == [1] * 12, 'a held S toggles only once on the title screen')
 m.set_key(None); m.run(2)
 check(m.mem[noclik] == 0xff, 'mute disables OS keyboard clicks')
+check(not any(m.mem[0x6A40:0x6A54]), 'muting the title did not open the menu')
 m.tap(fire=True); m.run(8)
-check('START GAME' in m.text_rows(0x6A40, 1, 20)[0], 'muting the title did not confirm it')
+# Mode 6 stores its palette index in the top two bits of each character.
+menu_text = bytes((value & 63) + 32 for value in m.mem[0x6A40:0x6A54])
+check(b'START GAME' in menu_text, 'FIRE still confirms the title after muting')
 first = len(m.pokey_log)
 m.tap(stick='down'); m.tap(consol='start'); m.run(10)
 rows = m.text_rows(0x6000, 26)
