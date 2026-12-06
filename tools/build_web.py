@@ -11,8 +11,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "8bf597e28faf84c5fad413bd3b1a4f2135f3fc2c"
+PREVIEW = "docs/images/advanced-level-4.png"
 STATIC_FILES = (
-    "LICENSE", "docs/images/advanced-level-4.png",
+    "LICENSE", PREVIEW,
     "web/byps.ico", "web/app.js", "web/machine.js", "web/style.css",
     "web/type/ArchivoBlack-Regular.ttf", "web/type/OFL.txt",
     "web/vendor/atari800-dbg.js", "web/vendor/atari800-dbg.wasm",
@@ -73,13 +74,17 @@ def build(root, mads):
             destination.parent.mkdir(exist_ok=True, parents=True)
             shutil.copy2(root / relative, destination)
 
-        version = hashlib.sha256(image.read_bytes()).hexdigest()[:16]
         index = (root / "index.html").read_text(encoding="utf-8")
-        for attribute in ("data-xex", "href"):
-            reference = f'{attribute}="./tetris.xex"'
-            if reference not in index:
-                raise ValueError(f"index.html is missing {reference}")
-            index = index.replace(reference, f'{attribute}="./tetris.xex?v={version}"')
+        for asset, path, attributes in (
+            ("tetris.xex", image, ("data-xex", "href")),
+            (PREVIEW, site / PREVIEW, ("src",)),
+        ):
+            version = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+            for attribute in attributes:
+                reference = f'{attribute}="./{asset}"'
+                if reference not in index:
+                    raise ValueError(f"index.html is missing {reference}")
+                index = index.replace(reference, f'{attribute}="./{asset}?v={version}"')
         (site / "index.html").write_bytes(index.encode("utf-8"))
         shutil.copy2(image, site / "tetris.xex")
         publish(root, work, ("tetris.lab", "tetris.xex", "dist"))
