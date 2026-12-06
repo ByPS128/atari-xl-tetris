@@ -2,7 +2,7 @@
 
 A falling-block game written in 6502 assembly for the Atari XL/XE. Inspired by *Tetris Pro* (Logic Systems, Amiga, 1993), it gives each level a line target. The two higher difficulty settings start you with a brick structure to clear. The game runs in PAL at 50 Hz and uses all four POKEY channels for sound.
 
-![Advanced level 4 running on an emulated PAL Atari 800XL, with the falling L piece, starting bricks and NEXT preview](docs/images/advanced-level-4.png)
+![Atari 800XL in PAL mode at level 4, with starting bricks, a falling piece, NEXT and DIFFICULTY: ADVANCED below the well](docs/images/advanced-level-4.png)
 
 ## Play in a browser
 
@@ -122,7 +122,7 @@ In the menu, up and down select an item. Left and right change its value. FIRE a
 | Advanced | Brick structure | Visible |
 | Expert | Brick structure | Hidden |
 
-The **10 × 24** well sits in a 40 × 26 character display. The green strip on the left shows controls and difficulty (`ADV.` in-game, `ADVANCED` in the menu and help). The warm-colored panel on the right shows NEXT in a 6 × 6 frame, LEVEL, SCORE, LINES, ROWS (progress / target) and TIME. The thin borders and gray locked blocks use the system character set. Player/missile graphics draw the falling piece and its full-size NEXT preview in color. NEXT always shows the piece in its starting orientation. I is turquoise, O yellow, T purple, S green, Z red, J blue and L orange. Locked cells turn gray.
+The **10 × 24** well sits in a 40 × 26 character display. The green strip on the left shows the controls. The bottom line shows the full difficulty, for example `DIFFICULTY: ADVANCED`. Pause, demo, level-complete and game-over messages use that line while active. The difficulty returns when normal play resumes. The warm-colored panel on the right shows NEXT in a 6 × 6 frame, LEVEL, SCORE, LINES, ROWS (progress / target) and TIME. The thin borders and gray locked blocks use the system character set. Player/missile graphics draw the falling piece and its full-size NEXT preview in color. NEXT always shows the piece in its starting orientation. I is turquoise, O yellow, T purple, S green, Z red, J blue and L orange. Locked cells turn gray.
 
 Choose a starting level from 1 to 15. Gravity ranges from 40 frames per row on level 1 to two frames on level 20. The first targets are 5, 7, 9, 11 and 12 lines, rising to 20. Finishing a level plays a fanfare, awards **1,000 × level**, clears the well and starts the next level. Level 20 repeats. Advanced and Expert use 12 starting structures. After level 12 they cycle through patterns 7–12 and gain one filler row at the bottom. [Full level table and brick layouts](SPEC.md)
 
@@ -160,7 +160,7 @@ With GNU Make, `make test` rebuilds and runs the same suite. Rebuild whenever yo
 | --- | --- |
 | `test_game.py` | Menus, help, all three skills, level completion, game over, pause, exits, demo, and agreement between the board and screen. Produces `out_n_*.png` and a contact sheet in its working directory. |
 | `test_piece_pm.py` | Active-piece and NEXT shapes, colors, positions, every rotation, AI planning and a clean start for a new game. |
-| `test_ui.py` | Both help pages, the demo menu item, pause blink, animated scoring and the level-bonus tick. |
+| `test_ui.py` | Both help pages, the demo menu item, the full difficulty caption before and after pause, pause blinking, animated scoring and the level-bonus tick. |
 | `test_irq.py` | Interrupts HELP rendering to catch damage to main-program scratch memory. |
 | `test_spec.py` | Compares the specification's tables and documented constants with the assembled data, and title/menu text columns with the source. Screen layout and acceptance scenarios have separate checks or require manual verification. |
 | `audit_tetris.py` | Checks collisions, line clears, BCD awards at every level, structures, VBI memory preservation, sound sequences, bounded AI work, pause, developer controls and interrupt phases. Prints JSON evidence and fails on a finding. |

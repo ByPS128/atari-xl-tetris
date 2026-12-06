@@ -521,7 +521,7 @@ TxtItem3  dta d'HELP',$FF
 TxtItem4  dta d'DEMO',$FF
 TxtSkill0 dta d'EASY    ',$FF
 TxtSkill1 dta d'ADVANCED',$FF
-TxtSkillAdvHud dta d'ADV.',$FF
+TxtDifficulty dta d'DIFFICULTY: ',$FF
 TxtSkill2 dta d'EXPERT  ',$FF
 TxtArrow  dta d'>',$FF
 TxtW0     dta d'CLASSIC TETRIS FOR ATARI XL/XE',$FF
@@ -2523,21 +2523,7 @@ SGS_nn  ; panel
         lda DevMode
         beq SGS_nd
         PUTS GAMESCR+24*40+HINT_COL, TxtDev
-SGS_nd  jsr SkillName
-        lda MenuSkill
-        cmp #SK_ADV
-        bne SGS_skill
-        lda #<TxtSkillAdvHud         ; full name overflows the 8-column P0 strip
-        sta ptr
-        lda #>TxtSkillAdvHud
-        sta ptr+1
-SGS_skill
-        lda #<(GAMESCR+22*40+HINT_COL)
-        sta ptr2
-        lda #>(GAMESCR+22*40+HINT_COL)
-        sta ptr2+1
-        jsr PutStr
-        ; colors, display list and PMG
+SGS_nd  ; colors, display list and PMG
         lda #COL_BG
         sta TxBk
         sta TxPf2
@@ -3164,10 +3150,18 @@ DM_c    sta MSG_ADDR,y
         cmp #MSG_OVER
         beq DM_over
         lda Demo
-        beq DM_done
+        beq DM_difficulty
         jsr BlinkOr
         PUTS MSG_ADDR+1, TxtMsgD
-DM_done rts
+        rts
+DM_difficulty
+        PUTS MSG_ADDR+10, TxtDifficulty
+        jsr SkillName
+        lda #<(MSG_ADDR+22)
+        sta ptr2
+        lda #>(MSG_ADDR+22)
+        sta ptr2+1
+        jmp PutStr
 DM_paused
         jsr BlinkSlow               ; PAUSE blinks more slowly than DEMO
         PUTS MSG_ADDR+6, TxtMsgP
