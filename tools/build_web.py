@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "8bf597e28faf84c5fad413bd3b1a4f2135f3fc2c"
 STATIC_FILES = (
     "LICENSE", "docs/images/advanced-level-4.png",
-    "web/app.js", "web/machine.js", "web/style.css",
+    "web/byps.ico", "web/app.js", "web/machine.js", "web/style.css",
     "web/type/ArchivoBlack-Regular.ttf", "web/type/OFL.txt",
     "web/vendor/atari800-dbg.js", "web/vendor/atari800-dbg.wasm",
     "web/vendor/README.md", "web/vendor/LICENSE", "web/vendor/SOURCE.md",
