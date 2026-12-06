@@ -1,0 +1,67 @@
+name: Build and publish Atari XL Tetris
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install MADS
+        env:
+          MADS_COMMIT: be1df0a42e725f73b9d4bae89db01c1519d1b5d1
+          MADS_SHA256: 4f5e3e4fa5a299d7f44611398eacaddf4cd04cb0ccf73f2455c368ec27c8b981
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output mads "https://raw.githubusercontent.com/tebe6502/Mad-Assembler/$MADS_COMMIT/bin/linux_x86_64/mads"
+          echo "$MADS_SHA256  mads" | sha256sum --check
+          install -D -m 755 mads "$RUNNER_TEMP/mads-bin/mads"
+          echo "$RUNNER_TEMP/mads-bin" >> "$GITHUB_PATH"
+
+      - name: Assemble this revision and package the player
+        run: python tools/build_web.py
+
+      - name: Check the game, packaging and browser playback
+        run: |
+          python -m pip install -r tools/requirements-web-test.txt
+          python tools/run_tests.py
+          python tools/test_web_build.py
+          node --test tools/test_web_machine.mjs
+          python -m playwright install --with-deps chromium
+          python tools/test_web_player.py
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested player
+        id: deployment
+        uses: actions/deploy-pages@v4

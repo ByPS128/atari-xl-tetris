@@ -1,0 +1,34 @@
+diff --git a/src/cpu.c b/src/cpu.c
+index 5061a868..41e0e612 100644
+--- a/src/cpu.c
++++ b/src/cpu.c
+@@ -60,6 +60,12 @@
+ #include <stdlib.h>	/* exit() */
+ 
+ #include "cpu.h"
++#ifdef A8DBG
++/* Debugger hook (tools/wasm/atari800/a8dbg.c): checked at every instruction boundary. */
++extern int A8DBG_armed;
++int A8DBG_should_break(UWORD pc, UBYTE s);
++void A8DBG_break(void);
++#endif
+ #ifdef ASAP /* external project, see http://asap.sf.net */
+ #include "asap_internal.h"
+ #else
+@@ -691,6 +697,16 @@ void CPU_GO(int limit)
+ 		}
+ #endif /* MONITOR_BREAK */
+ 
++#ifdef A8DBG
++		if (A8DBG_armed && A8DBG_should_break(GET_PC(), S)) {
++			UPDATE_GLOBAL_REGS;
++			CPU_GetStatus();
++			A8DBG_break();
++			CPU_PutStatus();
++			UPDATE_LOCAL_REGS;
++		}
++#endif /* A8DBG */
++
+ #if defined(WRAP_64K) && !defined(PC_PTR)
+ 		MEMORY_mem[0x10000] = MEMORY_mem[0];
+ #endif

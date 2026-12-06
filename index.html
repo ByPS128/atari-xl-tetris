@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-xex="./tetris.xex">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181a20">
+  <meta name="description" content="Play Atari XL Tetris in your browser on an emulated 800XL with the game's original graphics and POKEY sound.">
+  <title>Atari XL Tetris · BYPS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./web/style.css">
+  <script defer src="./web/vendor/atari800-dbg.js"></script>
+  <script type="module" src="./web/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark"><span class="pixel-logo" aria-hidden="true"></span>BYPS <span class="platform">Atari 8-bit</span></div>
+      <a class="download" href="./tetris.xex" download="tetris.xex"><span class="download-icon" aria-hidden="true"></span>Download XEX</a>
+    </div>
+  </header>
+  <main>
+    <div class="title-row">
+      <div><h1>TETRIS</h1><p class="edition">Atari XL/XE edition</p></div>
+      <div class="blocks" aria-hidden="true">
+        <i class="piece p-t"></i><i class="piece p-s"></i><i class="piece p-o"></i><i class="piece p-l"></i>
+      </div>
+    </div>
+    <div class="station">
+      <section class="monitor" id="monitor" aria-label="Game player">
+        <div class="monitor-top"><span class="equipment">ATARI <b>800XL</b></span><span id="status" role="status">Standby</span></div>
+        <div class="tube" id="tube">
+          <img class="preview" src="./docs/images/advanced-level-4.png" alt="" width="336" height="240">
+          <canvas id="screen" width="336" height="240" tabindex="-1" aria-label="Atari game screen. Press Enter to select, arrow keys to move, and Space for a hard drop.">A browser with canvas support is required to play.</canvas>
+          <div class="start-layer" id="start-layer"><button id="play" type="button" class="play"><span class="triangle" aria-hidden="true"></span><span id="play-label">Play game</span></button></div>
+        </div>
+        <div class="transport">
+          <span class="signal" title="PAL video, 50 Hz">PAL / 50 Hz</span>
+          <div class="switches">
+            <button type="button" id="sound" aria-label="Mute sound" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="sound-label">Sound on</span></button>
+            <button type="button" id="reset" disabled><span aria-hidden="true">↻</span> Restart</button>
+            <button type="button" id="fullscreen"><span class="expand-icon" aria-hidden="true"></span><span id="fullscreen-label">Full screen</span></button>
+          </div>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <noscript>Enable JavaScript to start the emulator.</noscript>
+        <div class="touch-controls" aria-label="Touch controls">
+          <button type="button" data-action="left" aria-label="Move left">◀</button><button type="button" data-action="right" aria-label="Move right">▶</button>
+          <button type="button" data-action="up" aria-label="Up or rotate">▲</button><button type="button" data-action="down" aria-label="Down or soft drop">▼</button>
+          <button type="button" data-action="fire">Fire</button><button type="button" data-action="hard">Drop</button>
+          <button type="button" data-action="pause">Pause</button><button type="button" data-action="escape">Menu</button>
+        </div>
+      </section>
+      <section class="controls" aria-labelledby="ctrl-heading">
+        <div class="control-header"><div class="key-icon" aria-hidden="true">⌨</div><h2 id="ctrl-heading">Controls</h2></div>
+        <dl class="bindings">
+          <div><dt>Move</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
+          <div><dt>Rotate</dt><dd><kbd>↑</kbd><span>or</span><kbd>Z</kbd></dd></div>
+          <div><dt>Soft drop</dt><dd><kbd>↓</kbd></dd></div>
+          <div><dt>Hard drop</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
+          <div><dt>Back to menu</dt><dd><kbd>Esc</kbd></dd></div>
+        </dl>
+        <p class="start-tip">Press <kbd>Enter</kbd> at the title screen, then again on <strong>Start Game</strong>.</p>
+      </section>
+    </div>
+    <footer><span>6502 assembly <i aria-hidden="true">/</i> Built with MADS</span><a href="./web/vendor/README.md">Emulator credits</a></footer>
+  </main>
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("play").disabled = true;
+      const error = document.getElementById("error");
+      error.textContent = "Start the local HTTP server as described in the README, then open its address to play.";
+      error.hidden = false;
+    }
+  </script>
+</body>
+</html>

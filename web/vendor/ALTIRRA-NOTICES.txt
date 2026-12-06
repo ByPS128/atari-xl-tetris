@@ -1,0 +1,59 @@
+Altirra - Atari 800/800XL emulator
+Kernel ROM replacement
+Copyright (C) 2008-2020 Avery Lee
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+
+altirraos_800.c - 400/800 OS ROM replacement
+
+Compiled from the sources in the emuos folder.
+
+Altirra - Atari 800/800XL emulator
+Kernel ROM replacement, version 3.11
+Copyright (C) 2008-2018 Avery Lee
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+
+altirraos_xl.c - XL/XE/XEGS OS ROM replacement
+
+Compiled from the sources in the emuos folder.
+
+Altirra - Atari 800/800XL emulator
+Kernel ROM replacement, version 3.11
+Copyright (C) 2008-2018 Avery Lee
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+
+altirra_5200_os.c - 5200 OS ROM replacement
+
+Compiled from the sources in the emuos folder.
+
+Altirra - Atari 800/800XL emulator
+5200 OS ROM replacement
+Copyright (C) 2008-2018 Avery Lee
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+
+altirra_basic.c - BASIC ROM replacement
+
+Compiled from the sources in the emuos folder.
+
+Altirra BASIC, version 1.58
+Copyright (C) 2008-2022 Avery Lee
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.

@@ -1,0 +1,15 @@
+*.xex
+*.lst
+*.lab
+*.adf
+*.bak
+*.rom
+out*.png
+out*.wav
+__pycache__/
+.venv/
+.idea/
+.serena/
+.DS_Store
+/dist/
+/.web-build-*/
