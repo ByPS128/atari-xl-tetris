@@ -16,6 +16,7 @@
 ;
 ;  Controls: joystick/arrows move, FIRE/up/Z rotate, down is soft drop,
 ;            SPACE is hard drop, ESC leaves the game, and P or START toggles pause.
+;            S toggles sound on every screen.
 ;            In the menu, SELECT changes the level and OPTION changes the skill.
 ;
 ;  Build: mads tetris.asm -o:tetris.xex -t:tetris.lab (see make.bat)
@@ -32,6 +33,7 @@ WSYNC    = $D40A
 NMIEN    = $D40E
 VDSLST   = $0200
 VVBLKI   = $0222
+NOCLIK   = $02DB           ; XL/XE OS key-click disable flag
 XITVBV   = $E462
 
 TRIG0    = $D010
@@ -129,6 +131,7 @@ SK_EXP    = 2
 
 MAXLEVEL  = 20
 MAXSEL    = 15             ; highest selectable menu level (MAXLEVEL in developer mode)
+KEY_S     = $3E            ; global sound toggle
 KEY_N     = $23            ; developer shortcut: next level
 KEY_G     = $3D            ; developer shortcut: game over
 
@@ -329,6 +332,8 @@ MaxH      .byte 0
 
 CellIdx   .byte 0,0,0,0
 
+SoundMuted .byte 0         ; 0 = sound on, retained across screens and games
+SavedNoClik .byte 0        ; restore the user's OS key-click setting when unmuting
 SndPtrLo  .byte 0,0,0,0
 SndPtrHi  .byte 0,0,0,0
 SndCnt    .byte 0,0,0,0
@@ -545,6 +550,8 @@ TxtHn5a   dta d'PAUSE',$FF
 TxtHn5b   dta d'P',$FF
 TxtHn6a   dta d'MENU',$FF
 TxtHn6b   dta d'ESC',$FF
+TxtHn7a   dta d'SOUND',$FF
+TxtHn7b   dta d'S',$FF
 TxtDemo   dta d'DEMO',$FF
 TxtDev    dta d'DEV',$FF
 TxtMsgD   dta d'DEMO PLAY - MOVE STICK OR PRESS A KEY',$FF
@@ -592,6 +599,8 @@ HelpTab
         dta d'ESC                ABANDON GAME',$FF
         .byte 22,1
         dta d'SELECT / OPTION    LEVEL / SKILL (MENU)',$FF
+        .byte 23,1
+        dta d'S                  SOUND ON / OFF',$FF
         .byte 24,2
         dta d'ANY KEY = NEXT PAGE     ESC = MENU',$FF
         .byte $FF
@@ -641,6 +650,7 @@ start
         sta NMIEN
         sta DMACTL
         sta AUDCTL
+        sta SoundMuted
         sta GRACTL
         sta AUDC1
         sta AUDC1+2
@@ -1982,6 +1992,8 @@ ST_add  txa
 ST_one  jsr AddUnits
 ST_snd  lda ScoreBeep               ; channel 0 beeps for one frame every third frame
         beq ST_none
+        lda SoundMuted
+        bne ST_none
         lda ScoreRem
         ora ScoreRem+1
         beq ST_off                  ; count-up complete; silence the channel
@@ -2506,6 +2518,8 @@ SGS_nn  ; panel
         PUTS GAMESCR+15*40+HINT_COL+1, TxtHn5b
         PUTS GAMESCR+17*40+HINT_COL, TxtHn6a
         PUTS GAMESCR+18*40+HINT_COL+1, TxtHn6b
+        PUTS GAMESCR+20*40+HINT_COL, TxtHn7a
+        PUTS GAMESCR+21*40+HINT_COL+1, TxtHn7b
         lda DevMode
         beq SGS_nd
         PUTS GAMESCR+24*40+HINT_COL, TxtDev
@@ -3241,7 +3255,13 @@ RI_6    sty InRaw
         lda KeyCode
         sta KeyNew                  ; new keypress (no previous key)
 RI_kp   lda KeyCode
-        sta KeyPrev
+        cmp #KEY_S
+        bne RI_store
+        cmp KeyPrev
+        beq RI_store                ; holding S across screens toggles only once
+        jsr ToggleSound
+        lda #KEY_S
+RI_store sta KeyPrev
         lda InPrev
         eor #$FF
         and InRaw
@@ -3278,8 +3298,27 @@ WF_l    cmp FrameCnt
 ; =====================================================================
 ;  Sound
 ; =====================================================================
+; S is independent of the action bits: it leaves menus, HELP and demos in place.
+ToggleSound
+        jsr ResetIdle
+        lda SoundMuted
+        eor #1
+        sta SoundMuted
+        beq TS_restore
+        lda NOCLIK
+        sta SavedNoClik
+        lda #$FF
+        sta NOCLIK
+        jmp SilenceAll
+TS_restore
+        lda SavedNoClik
+        sta NOCLIK
+        rts
+
 ; X = effect ID -> start the effect on its assigned channel
 PlaySfx
+        lda SoundMuted
+        bne PS_quiet
         lda SfxChan,x
         tay
         lda #0
@@ -3289,7 +3328,7 @@ PlaySfx
         sta SndPtrLo,y
         lda SfxHi,x
         sta SndPtrHi,y
-        rts
+PS_quiet rts
 
 SilenceAll
         ldx #3
@@ -3307,6 +3346,8 @@ SA_l    sta SndPtrHi,x
 ; Called from the VBI. Use ONLY SndRead and the stack: the VBI can interrupt the main
 ; code while it uses ptr/ptr2/tmp*. Corrupting these makes PutStr write out of bounds and crashes the game.
 SoundTick
+        lda SoundMuted
+        bne ST_quiet             ; VBI may interrupt ToggleSound before SilenceAll finishes
         ldx #3
 ST_ch   lda SndPtrHi,x
         beq ST_next
@@ -3350,7 +3391,7 @@ ST_end  lda #0
         sta AUDC1,y
 ST_next dex
         bpl ST_ch
-        rts
+ST_quiet rts
 
 ; sound effect tables: channel and data address
 SfxChan .byte 0,0,1,1,2,2,2,3,2,0,0,1,0

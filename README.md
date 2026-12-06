@@ -10,7 +10,7 @@ A falling-block game written in 6502 assembly for the Atari XL/XE. Inspired by *
 
 The browser player runs the same `tetris.xex` as a real Atari. It emulates a PAL 800XL with POKEY sound and includes AltirraOS, so you can play without supplying an Atari ROM.
 
-Click **Play game**. At the TETRIS title, press **Enter** to open the menu, then **Enter** again on **START GAME**. On a touch screen, tap **Fire** for both steps. Use the arrow keys to move, rotate or soft drop, **Space** for a hard drop, **P** to pause and **Esc** to return to the menu. **Download XEX** saves the same executable for use on an Atari or in a desktop emulator.
+Click **Play game**. At the TETRIS title, press **Enter** to open the menu, then **Enter** again on **START GAME**. On a touch screen, tap **Fire** for both steps. Use the arrow keys to move, rotate or soft drop, **Space** for a hard drop, **P** to pause and **Esc** to return to the menu. Press **S** or click the **Sound** button to mute or restore audio. The button shows **Sound on** or **Sound off** and keeps your choice when you click **Restart**. **Download XEX** saves the same executable for use on an Atari or in a desktop emulator.
 
 ### Run locally
 
@@ -107,7 +107,10 @@ The Makefile accepts `MADS`, `EMULATOR`, `EMUFLAGS` and `PYTHON` overrides.
 | Soft drop | Down | Down arrow |
 | Hard drop | | Space |
 | Pause / resume | | P or START |
+| Sound on / off | | S |
 | Return to the menu | | Esc |
+
+Sound starts on when you load the XEX. Press **S** on any screen, including HELP, the demo or a paused game. A held key toggles only once. The native game keeps your setting when you return to the menu or start another game.
 
 In the menu, up and down select an item. Left and right change its value. FIRE activates the item or increases the selected level or skill. START begins a game from any menu item, SELECT increases the starting level and OPTION cycles the skill. Z and Return act as FIRE throughout the game. X acts as joystick up.
 
@@ -132,8 +135,8 @@ Choose a starting level from 1 to 15. Gravity ranges from 40 frames per row on l
 
 A soft drop adds one point per cell and a hard drop adds two. Full rows flash three times, collapse and let the cells above them fall. Line points count up evenly over the 24-frame flash. The level bonus counts up over 48 frames, with a one-frame tone near 930 Hz every third frame, inspired by the score counter in *Ghostbusters*. The four-channel POKEY effects also cover movement, successful or blocked rotation, soft drop, landing, line clears, a four-line clear, the fanfare, game over, menu actions and pause.
 
-- **Title, menu and help.** The title has a rainbow animation, subtitle and prompt. The five menu items are START GAME, LEVEL, SKILL, HELP and DEMO. HELP has two pages covering skills, levels and controls, then scoring. A mapped game input or console button advances through the pages and back to the menu. Esc returns immediately.
-- **Demo.** Select DEMO or wait 750 frames (15 seconds on PAL) at the title or menu. The computer weighs height, holes, unevenness and cleared lines, adds a little randomness and plays at human speed. Inputs and the clock stay active while it plans, and the piece starts falling when the search finishes. A blinking DEMO marker above the controls and a message below the board identify demo play. A mapped game input or any console button returns to the menu.
+- **Title, menu and help.** The title has a rainbow animation, subtitle and prompt. The five menu items are START GAME, LEVEL, SKILL, HELP and DEMO. HELP has two pages covering skills, levels and controls, then scoring. A navigation or gameplay input or console button advances through the pages and back to the menu. S changes sound while you stay on the same page. Esc returns immediately.
+- **Demo.** Select DEMO or wait 750 frames (15 seconds on PAL) at the title or menu. The computer weighs height, holes, unevenness and cleared lines, adds a little randomness and plays at human speed. Inputs and the clock stay active while it plans, and the piece starts falling when the search finishes. A blinking DEMO marker above the controls and a message below the board identify demo play. A navigation or gameplay input or any console button returns to the menu. S changes sound while the demo continues.
 - **Pause.** P or START freezes normal play and the level-complete sequence, including its timer and bonus. PAUSED switches between normal and inverse video every 32 frames. DEMO switches every 16.
 - **Game over.** When a piece cannot spawn, a descending effect plays and the well fills from the bottom. Confirm with FIRE, up, Space or START (or a keyboard equivalent). Esc returns to the menu even during the fill. The demo returns automatically.
 

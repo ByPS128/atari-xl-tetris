@@ -118,9 +118,12 @@ screen.addEventListener("machineerror", event => {
   machine = undefined;
   showFailure(event.detail);
 });
-sound.addEventListener("click", () => {
+function toggleSound() {
   if (muted) unlockAudio();
   setSound(!muted);
+}
+sound.addEventListener("click", () => {
+  toggleSound();
   if (machine) screen.focus({ preventScroll: true });
 });
 
@@ -139,6 +142,12 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 window.addEventListener("keydown", event => {
+  if (event.code === "KeyS" && !document.hidden &&
+      !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    if (!event.repeat) toggleSound();
+    return;
+  }
   const action = keys.get(event.code);
   if (!machine || !action || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.target.closest?.("button, a, input, select")) return;
